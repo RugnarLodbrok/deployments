@@ -6,7 +6,13 @@ services:
     image: local/3x-ui-https:3.11.0-acme3.1.6
     container_name: 3x-ui
     restart: unless-stopped
-    network_mode: host
+    ports:
+      - "80:80/tcp"
+      - "2053:2053/tcp"
+      - "443:443/tcp"
+    cap_add:
+      - NET_ADMIN  # required for Fail2ban
+      - NET_RAW    # enable raw sockets
     environment:
       XUI_ENABLE_FAIL2BAN: "true"
       XUI_PORT: "2053"
