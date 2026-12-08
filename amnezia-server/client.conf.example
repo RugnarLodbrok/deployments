@@ -1,0 +1,17 @@
+[Interface]
+PrivateKey = CLIENT_PRIVATE_KEY
+Address = 10.66.66.2/32
+DNS = 1.1.1.1
+MTU = 1380
+S1 = 12
+S2 = 12
+S3 = 12
+S4 = 12
+HeaderProtectionKey = SHARED_HEADER_PROTECTION_KEY
+RandomTrailers = on
+
+[Peer]
+PublicKey = SERVER_PUBLIC_KEY
+Endpoint = VPS_ADDRESS:51820
+AllowedIPs = 0.0.0.0/0
+PersistentKeepalive = 25
