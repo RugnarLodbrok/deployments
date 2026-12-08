@@ -1,13 +1,19 @@
 [Interface]
 PrivateKey = SERVER_PRIVATE_KEY
 ListenPort = 51820
-S1 = 12
-S2 = 12
-S3 = 12
-S4 = 12
+S1 = 24
+S2 = 24
+S3 = 24
+S4 = 24
+H1 = 1
+H2 = 2
+H3 = 3
+H4 = 4
 HeaderProtectionKey = SHARED_HEADER_PROTECTION_KEY
+ContentPaddingAddition = 10-80
 RandomTrailers = on
 
 [Peer]
 PublicKey = CLIENT_PUBLIC_KEY
+PresharedKey = CLIENT_PRESHARED_KEY
 AllowedIPs = 10.66.66.2/32

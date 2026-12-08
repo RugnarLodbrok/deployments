@@ -1,17 +1,33 @@
 [Interface]
 PrivateKey = CLIENT_PRIVATE_KEY
 Address = 10.66.66.2/32
-DNS = 1.1.1.1
+DNS = 1.1.1.1, 1.0.0.1
 MTU = 1380
-S1 = 12
-S2 = 12
-S3 = 12
-S4 = 12
+Jc = 6
+Jmin = 40
+Jmax = 70
+S1 = 24
+S2 = 24
+S3 = 24
+S4 = 24
+H1 = 1
+H2 = 2
+H3 = 3
+H4 = 4
+I1 = <b 0x23000000000000000000000000000000000000000000000000000000000000000000000000000000><t><r 4>
 HeaderProtectionKey = SHARED_HEADER_PROTECTION_KEY
+ContentPaddingAddition = 10-80
+RekeyAfterTime = 110-140
+RekeyTimeout = 4-7
+RejectAfterTime = 170-200
+KeepaliveTimeout = 8-14
+MaxHandshakeAttempts = 15-20
 RandomTrailers = on
+DisableCookies = on
 
 [Peer]
 PublicKey = SERVER_PUBLIC_KEY
+PresharedKey = CLIENT_PRESHARED_KEY
+AllowedIPs = 0.0.0.0/0, ::/0
 Endpoint = VPS_ADDRESS:51820
-AllowedIPs = 0.0.0.0/0
-PersistentKeepalive = 25
+PersistentKeepalive = 25-35
