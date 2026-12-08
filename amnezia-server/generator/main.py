@@ -114,6 +114,20 @@ def _client_address(server: str) -> ipaddress.IPv4Address:
     raise GeneratorError(f'No free client address in {VPN_ADDRESS.network}.')
 
 
+def _public_host() -> str:
+    environment = _run('docker', 'compose', 'config', '--environment')
+    prefix = 'PUBLIC_IP='
+    host = next((line.removeprefix(prefix) for line in environment.splitlines() if line.startswith(prefix)), '')
+    if not host:
+        raise GeneratorError('Set PUBLIC_IP in .env to the public IPv4 address or DNS name of the server.')
+    if len(host) > 253 or not all(
+        re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label)
+        for label in host.removesuffix('.').split('.')
+    ):
+        raise GeneratorError('PUBLIC_IP must be an IPv4 address or DNS name without a port.')
+    return host
+
+
 def _public_port() -> str:
     services = json.loads(_run('docker', 'compose', 'config', '--format', 'json'))['services']
     for port in services[SERVICE]['ports']:
@@ -152,7 +166,7 @@ def _client_config(
     return result.getvalue().rstrip('\n')
 
 
-def _add_client(name: str, host: str, backend: str) -> str:
+def _add_client(name: str, backend: str) -> str:
     if not SERVER_CONFIG.exists():
         raise GeneratorError('Run init-server.sh first.')
 
@@ -162,7 +176,7 @@ def _add_client(name: str, host: str, backend: str) -> str:
         raise GeneratorError(f'Client {name} already exists.')
 
     address = _client_address(current)
-    endpoint = f'{host}:{_public_port()}'
+    endpoint = f'{_public_host()}:{_public_port()}'
     private_key = _key(_awg(backend, 'genkey'))
     public_key = _key(_awg(backend, 'pubkey', input_text=private_key + '\n'))
     preshared_key = _key(_awg(backend, 'genpsk'))
@@ -204,15 +218,6 @@ def _client_name(value: str) -> str:
     return value
 
 
-def _server_host(value: str) -> str:
-    if len(value) > 253 or not all(
-        re.fullmatch(r'[A-Za-z0-9](?:[A-Za-z0-9-]{0,61}[A-Za-z0-9])?', label)
-        for label in value.removesuffix('.').split('.')
-    ):
-        raise argparse.ArgumentTypeError('Specify an IPv4 address or DNS name without a port.')
-    return value
-
-
 def _awg_backend(value: str) -> str:
     if value == COMPOSE_BACKEND:
         return value
@@ -230,7 +235,6 @@ commands = parser.add_subparsers(dest='command', required=True)
 commands.add_parser('init-server', parents=[awg_options], help='Create the server configuration.')
 add_client = commands.add_parser('add-client', parents=[awg_options], help='Register a client and print its configuration.')
 add_client.add_argument('name', type=_client_name)
-add_client.add_argument('host', type=_server_host, help='Public IPv4 address or DNS name of the VPS.')
 revoke_client = commands.add_parser('revoke-client', help='Remove a client from the saved server configuration.')
 revoke_client.add_argument('name', type=_client_name)
 
@@ -245,7 +249,7 @@ def main() -> int:
             if arguments.command == 'init-server':
                 result = _init_server(arguments.awg)
             elif arguments.command == 'add-client':
-                result = _add_client(arguments.name, arguments.host, arguments.awg)
+                result = _add_client(arguments.name, arguments.awg)
             else:
                 result = _revoke_client(arguments.name)
         print(result)
