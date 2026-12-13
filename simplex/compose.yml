@@ -1,0 +1,21 @@
+services:
+  smp:
+    image: docker.io/simplexchat/smp-server:latest
+    restart: unless-stopped
+    stop_signal: SIGINT
+    stop_grace_period: 60s
+    environment:
+      ADDR: ${SMP_ADDRESS:?Set SMP_ADDRESS in .env}
+      PASS: ${SMP_PASSWORD:?Set SMP_PASSWORD in .env}
+      WEB_MANUAL: "1"
+    ports:
+      - "5223:5223/tcp"
+    volumes:
+      - smp_config:/etc/opt/simplex
+      - smp_data:/var/opt/simplex
+    logging:
+      driver: local
+
+volumes:
+  smp_config:
+  smp_data:
