@@ -11,11 +11,7 @@ services:
     ports:
       - "5223:5223/tcp"
     volumes:
-      - smp_config:/etc/opt/simplex
-      - smp_data:/var/opt/simplex
+      - ./config:/etc/opt/simplex:Z
+      - ./data:/var/opt/simplex:Z
     logging:
       driver: local
-
-volumes:
-  smp_config:
-  smp_data:
