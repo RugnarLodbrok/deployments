@@ -9,6 +9,7 @@ services:
     ports:
       - "80:80/tcp"
       - "2053:2053/tcp"
+      - "2096:2096/tcp"
       - "443:443/tcp"
     cap_add:
       - NET_ADMIN  # required for Fail2ban
